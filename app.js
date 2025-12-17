@@ -33,9 +33,21 @@ app.post("/tasks", (req, res) => {
   });
 });
 
-//get
+//Query ///GET
 app.get("/tasks", (req, res) => {
-  res.json(tasks);
+  let result = tasks;
+
+  if (req.query.completed !== undefined) {
+    if (req.query.completed !== "true" && req.query.completed !== "false") {
+      return res.status(400).json({
+        message: "completed must be true or false",
+      });
+    }
+    const completed = req.query.completed === "true";
+    result = result.filter((task) => task.completed === completed);
+  }
+
+  res.status(200).json(result);
 });
 
 //specific user get
@@ -46,19 +58,7 @@ app.get("/tasks/:id", (req, res) => {
   if (task) {
     res.json(task);
   } else {
-    res.status(404).json({ message: `Task with ID ${id} not found.` });
-  }
-});
-
-app.get(`/tasks/completed=${task.completed}`, (req, res) => {
-  const completed = req.params.completed;
-  const task = tasks.filter((task) => task.completed === completed);
-  console.log("task.length:", task.length);
-
-  if (task.length > 0) {
-    res.json(task);
-  } else {
-    res.status(404).json({ message: `there is no completed tasks` });
+    res.status(403).json({ message: `Task with ID ${id} not found.` });
   }
 });
 
